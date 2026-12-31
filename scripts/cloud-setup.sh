@@ -1,9 +1,17 @@
 #!/bin/sh
-# Installs a Java 17 JDK on Debian or Ubuntu cloud machines.
+# Installs the JDKs the build needs on Debian or Ubuntu cloud machines:
+# 17 compiles the mod, while ForgeGradle also uses 25 and 8 to prepare Minecraft.
 set -eu
 
-if ls -d /usr/lib/jvm/java-17-openjdk-* >/dev/null 2>&1; then
-    echo "Java 17 is already installed."
+missing=""
+for version in 8 17 25; do
+    if ! ls /usr/lib/jvm/java-"$version"-openjdk-*/bin/javac >/dev/null 2>&1; then
+        missing="$missing openjdk-$version-jdk-headless"
+    fi
+done
+
+if [ -z "$missing" ]; then
+    echo "Java 8, 17 and 25 are already installed."
     exit 0
 fi
 
@@ -13,4 +21,5 @@ if [ "$(id -u)" -ne 0 ]; then
 fi
 
 $SUDO apt-get update || true
-$SUDO apt-get install -y openjdk-17-jdk-headless
+# $missing is a list of package names, so it is left unquoted on purpose.
+$SUDO apt-get install -y $missing

@@ -5,18 +5,13 @@ Forge companion mod for Minecraft Java 1.20.1 (Forge 47.4.32, Java 17). See `REA
 ## Current state
 
 - Only a starter command exists: `/starkworkshop status` reports whether Satsu (`satsu_iron_man_addon`) and Palladium are loaded.
-- No build has been verified yet, on macOS or Linux. There are no tests and no CI.
+- `./gradlew build` passes on Linux and produces `build/libs/stark-suit-workshop-0.1.0.jar`. macOS has not been verified.
+- GitHub Actions runs the build on pull requests and on pushes to `main` (`.github/workflows/build.yml`). There are no tests.
 
-## First tasks
+## Cloud environment notes
 
-1. Run `sh scripts/cloud-setup.sh`, then `./gradlew build`, and fix whatever fails.
-2. Confirm `build/libs/stark-suit-workshop-0.1.0.jar` is produced.
-3. Add a GitHub Actions workflow that runs the build.
-
-## Cloud environment notes (unverified)
-
-- The build downloads from Gradle, Forge and Mojang hosts, for example `services.gradle.org`, `plugins.gradle.org`, `maven.minecraftforge.net`, `libraries.minecraft.net` and `piston-meta.mojang.com`. If downloads are blocked, the repository owner must widen the environment's network access.
-- ForgeGradle also uses Java 25 while preparing dependencies. Gradle is configured to download it if missing.
+- Run `sh scripts/cloud-setup.sh` first. It installs Java 17 (compiles the mod) plus Java 25 and 8 (ForgeGradle needs both to prepare Minecraft).
+- Besides `services.gradle.org` and `plugins.gradle.org`, the build downloads from `maven.minecraftforge.net`, `libraries.minecraft.net`, `launchermeta.mojang.com`, `piston-meta.mojang.com` and `piston-data.mojang.com`. If any is blocked, the repository owner must widen the environment's network access.
 - `./gradlew runClient` needs a display, so in-game behaviour cannot be checked in a headless session. Say so instead of claiming it was tested.
 
 ## Ideas, not yet built
