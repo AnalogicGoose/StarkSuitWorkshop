@@ -1,5 +1,14 @@
 {
   "command.starkworkshop.status": "Stark Suit Workshop is running. Satsu: %1$s. Palladium: %2$s.",
   "command.starkworkshop.detected": "loaded",
-  "command.starkworkshop.absent": "absent"
+  "command.starkworkshop.absent": "absent",
+  "command.starkworkshop.lockon.on": "Lock-on test mode: %1$s",
+  "command.starkworkshop.lockon.off": "Lock-on test mode off",
+  "message.starkworkshop.no_suit": "No targeting suit equipped",
+  "message.starkworkshop.no_target": "No target in view",
+  "hud.starkworkshop.acquiring": "ACQUIRING %1$sm",
+  "hud.starkworkshop.locked": "LOCKED %1$sm",
+  "key.categories.starkworkshop": "Stark Suit Workshop",
+  "key.starkworkshop.lock": "Lock / release target",
+  "key.starkworkshop.fire": "Fire repulsor"
 }

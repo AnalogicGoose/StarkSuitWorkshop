@@ -17,6 +17,25 @@ Create a test world in the development client and run `/starkworkshop status`. T
 
 The installable JAR is `build/libs/stark-suit-workshop-0.1.0.jar`. Use that file when testing in Prism. The JAR ending in `-unobfuscated.jar` uses development names.
 
+## Aircraft lock-on
+
+While wearing a targeting suit, look at something and press **R** to lock it (R again releases). The bracket closes in while the lock builds, then turns red and a blue cross shows where the repulsor will aim to lead the target. Press **G** to fire; a shot without a full lock goes straight down the crosshair. Both keys can be rebound under Controls, which you may need to do if another mod uses them.
+
+| Profile | Range | Pickup cone | Lock time | Bolt speed | Damage | Cooldown |
+|---|---|---|---|---|---|---|
+| `model_50` | 128 blocks | 12° | 1.0 s | 80 blocks/s | 8 | 0.7 s |
+| `mark_42` | 80 blocks | 22° | 0.4 s | 60 blocks/s | 5 | 0.35 s |
+
+To try it without a suit, run `/starkworkshop lockon model_50` or `mark_42` as an operator (`lockon off` to stop).
+
+A suit is recognised by its helmet. Add the helmet's item ID (shown with F3+H) to the item tag `starkworkshop:lockon/model_50` or `lockon/mark_42`, for example in a world datapack at `data/starkworkshop/tags/items/lockon/mark_42.json`:
+
+```json
+{ "values": ["some_mod:some_helmet"] }
+```
+
+The tags ship empty, so no real suit triggers lock-on until you fill them.
+
 ## Where changes go
 
 - `src/main/java/com/starkworkshop/suits` contains Forge mechanics and integration code.

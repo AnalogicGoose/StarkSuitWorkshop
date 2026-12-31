@@ -4,9 +4,10 @@ Forge companion mod for Minecraft Java 1.20.1 (Forge 47.4.32, Java 17). See `REA
 
 ## Current state
 
-- Only a starter command exists: `/starkworkshop status` reports whether Satsu (`satsu_iron_man_addon`) and Palladium are loaded.
+- `/starkworkshop status` reports whether Satsu (`satsu_iron_man_addon`) and Palladium are loaded.
+- Aircraft lock-on with a leading repulsor shot works on the server (see `README.md`). Its HUD and key bindings have not been seen in a running client. The suit tags are empty until Satsu's helmet IDs are added.
 - `./gradlew build` passes on Linux and produces `build/libs/stark-suit-workshop-0.1.0.jar`. macOS has not been verified.
-- GitHub Actions runs the build on pull requests and on pushes to `main` (`.github/workflows/build.yml`). There are no tests.
+- GitHub Actions runs the build on pull requests and on pushes to `main` (`.github/workflows/build.yml`). Unit tests cover only the lead calculation.
 
 ## Cloud environment notes
 
@@ -16,7 +17,6 @@ Forge companion mod for Minecraft Java 1.20.1 (Forge 47.4.32, Java 17). See `REA
 
 ## Ideas, not yet built
 
-- Aircraft lock-on for the Model 50 and Mark 42 suits: HUD tracking of a moving target and a repulsor that leads the shot, with per-suit targeting behaviour.
 - Movie-specific suit-up sequences and weapons.
 
 ## Rules
