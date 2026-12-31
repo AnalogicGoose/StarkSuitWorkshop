@@ -1,5 +1,26 @@
 {
   "command.starkworkshop.status": "Stark Suit Workshop is running. Satsu: %1$s. Palladium: %2$s.",
   "command.starkworkshop.detected": "loaded",
-  "command.starkworkshop.absent": "absent"
+  "command.starkworkshop.absent": "absent",
+  "message.starkworkshop.no_suit": "No suit equipped",
+  "message.starkworkshop.no_target": "No target in view",
+  "hud.starkworkshop.acquiring": "ACQUIRING %1$sm",
+  "hud.starkworkshop.locked": "LOCKED %1$sm",
+  "key.categories.starkworkshop": "Stark Suit Workshop",
+  "key.starkworkshop.lock": "Lock / release target",
+  "key.starkworkshop.fire": "Fire repulsor",
+  "command.starkworkshop.suit.on": "Suit test mode: %1$s",
+  "command.starkworkshop.suit.off": "Suit test mode off",
+  "message.starkworkshop.no_power": "Not enough power",
+  "message.starkworkshop.no_shield": "This suit has no nano shield",
+  "message.starkworkshop.no_pieces": "No suit pieces to call",
+  "suit.starkworkshop.model_50": "MARK 50",
+  "suit.starkworkshop.mark_42": "MARK 42",
+  "hud.starkworkshop.power": "%1$s%%",
+  "hud.starkworkshop.flight": "ALT %1$s  SPD %2$s m/s",
+  "hud.starkworkshop.shield": "NANO SHIELD",
+  "key.starkworkshop.unibeam": "Unibeam",
+  "key.starkworkshop.missiles": "Micro-missiles",
+  "key.starkworkshop.shield": "Nano shield",
+  "key.starkworkshop.suit_up": "Call / dismiss suit pieces"
 }
