@@ -5,9 +5,9 @@ Forge companion mod for Minecraft Java 1.20.1 (Forge 47.4.32, Java 17). See `REA
 ## Current state
 
 - `/starkworkshop status` reports whether Satsu (`satsu_iron_man_addon`) and Palladium are loaded.
-- Aircraft lock-on with a leading repulsor shot works on the server (see `README.md`). Its HUD and key bindings have not been seen in a running client. The suit tags are empty until Satsu's helmet IDs are added.
+- Suit abilities (lock-on, repulsor, unibeam, micro-missiles, Mark 50 nano shield, Mark 42 suit up, arc reactor power) work on the server; see `README.md`. The HUD, key bindings and packets have not been seen in a running client. The suit tags are empty until Satsu's item IDs are added.
 - `./gradlew build` passes on Linux and produces `build/libs/stark-suit-workshop-0.1.0.jar`. macOS has not been verified.
-- GitHub Actions runs the build on pull requests and on pushes to `main` (`.github/workflows/build.yml`). Unit tests cover only the lead calculation.
+- GitHub Actions runs the build on pull requests and on pushes to `main` (`.github/workflows/build.yml`). Unit tests cover only the lead calculation and the power store.
 
 ## Cloud environment notes
 

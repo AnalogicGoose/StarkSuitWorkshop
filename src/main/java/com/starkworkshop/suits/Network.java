@@ -1,7 +1,8 @@
 package com.starkworkshop.suits;
 
 import com.starkworkshop.suits.client.LockOnClient;
-import com.starkworkshop.suits.lockon.LockOnServer;
+import com.starkworkshop.suits.client.SuitHud;
+import com.starkworkshop.suits.suit.SuitServer;
 import java.util.Optional;
 import java.util.function.Supplier;
 import net.minecraft.network.FriendlyByteBuf;
@@ -17,13 +18,22 @@ import net.minecraftforge.network.PacketDistributor;
 import net.minecraftforge.network.simple.SimpleChannel;
 
 public final class Network {
-    private static final String VERSION = "1";
+    private static final String VERSION = "2";
     private static final SimpleChannel CHANNEL = NetworkRegistry.newSimpleChannel(
             new ResourceLocation(StarkSuitWorkshop.MOD_ID, "main"),
             () -> VERSION, VERSION::equals, VERSION::equals);
 
+    /** What a key press asks for. */
+    public enum Ability {
+        LOCK, REPULSOR, UNIBEAM, MISSILES, SHIELD, SUIT_UP
+    }
+
     /** Client to server: a key was pressed. */
-    public record Action(boolean fire) {
+    public record Action(Ability ability) {
+    }
+
+    /** Server to client: the worn suit's readout. A profile below zero means no suit. */
+    public record SuitStatus(int profile, float power, boolean shield) {
     }
 
     /** Server to client: the current lock. An entity id below zero means there is none. */
@@ -35,17 +45,35 @@ public final class Network {
 
     static void register() {
         CHANNEL.registerMessage(0, Action.class,
-                (message, buffer) -> buffer.writeBoolean(message.fire()),
-                buffer -> new Action(buffer.readBoolean()),
+                (message, buffer) -> buffer.writeEnum(message.ability()),
+                buffer -> new Action(buffer.readEnum(Ability.class)),
                 Network::handleAction, Optional.of(NetworkDirection.PLAY_TO_SERVER));
         CHANNEL.registerMessage(1, LockState.class,
                 Network::writeLockState,
                 buffer -> new LockState(buffer.readVarInt() - 1, buffer.readFloat(), read(buffer), read(buffer)),
                 Network::handleLockState, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
+        CHANNEL.registerMessage(2, SuitStatus.class,
+                (message, buffer) -> {
+                    buffer.writeByte(message.profile());
+                    buffer.writeFloat(message.power());
+                    buffer.writeBoolean(message.shield());
+                },
+                buffer -> new SuitStatus(buffer.readByte(), buffer.readFloat(), buffer.readBoolean()),
+                Network::handleSuitStatus, Optional.of(NetworkDirection.PLAY_TO_CLIENT));
     }
 
-    public static void sendAction(boolean fire) {
-        CHANNEL.sendToServer(new Action(fire));
+    public static void sendAction(Ability ability) {
+        CHANNEL.sendToServer(new Action(ability));
+    }
+
+    public static void sendStatus(ServerPlayer player, SuitStatus status) {
+        CHANNEL.send(PacketDistributor.PLAYER.with(() -> player), status);
+    }
+
+    private static void handleSuitStatus(SuitStatus message, Supplier<NetworkEvent.Context> context) {
+        context.get().enqueueWork(() ->
+                DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> SuitHud.accept(message)));
+        context.get().setPacketHandled(true);
     }
 
     public static void sendLock(ServerPlayer player, int entityId, float progress, Vec3 target, Vec3 lead) {
@@ -80,11 +108,7 @@ public final class Network {
             if (player == null) {
                 return;
             }
-            if (message.fire()) {
-                LockOnServer.fire(player);
-            } else {
-                LockOnServer.toggle(player);
-            }
+            SuitServer.use(player, message.ability());
         });
         context.get().setPacketHandled(true);
     }

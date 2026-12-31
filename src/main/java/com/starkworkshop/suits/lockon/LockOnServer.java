@@ -1,6 +1,9 @@
 package com.starkworkshop.suits.lockon;
 
 import com.starkworkshop.suits.Network;
+import com.starkworkshop.suits.suit.Power;
+import com.starkworkshop.suits.suit.SuitProfile;
+import com.starkworkshop.suits.suit.SuitServer;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -30,34 +33,10 @@ public final class LockOnServer {
     private static final double MAX_TRACKED_SPEED = 8.0;
 
     private static final Map<UUID, Lock> LOCKS = new HashMap<>();
-    private static final Map<UUID, SuitProfile> TEST_PROFILES = new HashMap<>();
     private static final Map<UUID, Long> READY_AT = new HashMap<>();
     private static final List<Bolt> BOLTS = new ArrayList<>();
 
     private LockOnServer() {
-    }
-
-    /** Lets an operator try a profile without the suit; {@code null} turns the override off. */
-    public static void setTestProfile(ServerPlayer player, SuitProfile profile) {
-        if (profile == null) {
-            TEST_PROFILES.remove(player.getUUID());
-        } else {
-            TEST_PROFILES.put(player.getUUID(), profile);
-        }
-        release(player);
-    }
-
-    private static SuitProfile profileOf(ServerPlayer player) {
-        SuitProfile test = TEST_PROFILES.get(player.getUUID());
-        if (test != null) {
-            return test;
-        }
-        for (SuitProfile profile : SuitProfile.values()) {
-            if (player.getItemBySlot(EquipmentSlot.HEAD).is(profile.helmets)) {
-                return profile;
-            }
-        }
-        return null;
     }
 
     public static void toggle(ServerPlayer player) {
@@ -65,7 +44,7 @@ public final class LockOnServer {
             release(player);
             return;
         }
-        SuitProfile profile = profileOf(player);
+        SuitProfile profile = SuitServer.profileOf(player);
         if (profile == null) {
             tell(player, "message.starkworkshop.no_suit");
             return;
@@ -79,12 +58,12 @@ public final class LockOnServer {
     }
 
     public static void fire(ServerPlayer player) {
-        SuitProfile profile = profileOf(player);
+        SuitProfile profile = SuitServer.profileOf(player);
         if (profile == null || !player.isAlive() || player.isSpectator()) {
             return;
         }
         long now = player.serverLevel().getGameTime();
-        if (now < READY_AT.getOrDefault(player.getUUID(), 0L)) {
+        if (now < READY_AT.getOrDefault(player.getUUID(), 0L) || !SuitServer.spend(player, Power.REPULSOR)) {
             return;
         }
         READY_AT.put(player.getUUID(), now + profile.cooldownTicks);
@@ -120,27 +99,32 @@ public final class LockOnServer {
 
     public static void onServerStopped(ServerStoppedEvent event) {
         LOCKS.clear();
-        TEST_PROFILES.clear();
         READY_AT.clear();
         BOLTS.clear();
     }
 
-    private static void release(ServerPlayer player) {
+    /** The fully locked target, or null. */
+    public static Entity lockedTarget(ServerPlayer player) {
+        Lock lock = LOCKS.get(player.getUUID());
+        return lock != null && lock.isLocked() ? lock.target : null;
+    }
+
+    public static void release(ServerPlayer player) {
         if (LOCKS.remove(player.getUUID()) != null) {
             Network.sendNoLock(player);
         }
     }
 
-    private static void tell(ServerPlayer player, String key) {
+    public static void tell(ServerPlayer player, String key) {
         player.displayClientMessage(Component.translatable(key), true);
     }
 
-    private static boolean canTarget(ServerPlayer player, Entity entity) {
+    public static boolean canTarget(ServerPlayer player, Entity entity) {
         return entity != player && entity.isAlive() && entity.isPickable() && !entity.isSpectator()
                 && !entity.isInvisible() && entity.getRootVehicle() != player.getRootVehicle();
     }
 
-    private static double angleTo(ServerPlayer player, Entity entity) {
+    public static double angleTo(ServerPlayer player, Entity entity) {
         Vec3 toTarget = entity.getBoundingBox().getCenter().subtract(player.getEyePosition()).normalize();
         double cosine = Math.max(-1, Math.min(1, toTarget.dot(player.getLookAngle())));
         return Math.toDegrees(Math.acos(cosine));
@@ -179,7 +163,7 @@ public final class LockOnServer {
         /** Returns false once the lock is lost. */
         private boolean tick() {
             if (player.isRemoved() || !player.isAlive() || player.hasDisconnected()
-                    || profileOf(player) != profile || target.level() != player.level()
+                    || SuitServer.profileOf(player) != profile || target.level() != player.level()
                     || !canTarget(player, target) || player.distanceTo(target) > profile.range
                     || !player.hasLineOfSight(target)) {
                 return false;

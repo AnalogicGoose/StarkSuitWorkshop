@@ -9,6 +9,8 @@ import net.minecraft.client.gui.GuiGraphics;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
+import java.util.EnumMap;
+import java.util.Map;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.client.event.ClientPlayerNetworkEvent;
 import net.minecraftforge.client.event.RegisterGuiOverlaysEvent;
@@ -25,10 +27,20 @@ import org.lwjgl.glfw.GLFW;
 @Mod.EventBusSubscriber(modid = StarkSuitWorkshop.MOD_ID, value = Dist.CLIENT)
 public final class LockOnClient {
     private static final String CATEGORY = "key.categories.starkworkshop";
-    static final KeyMapping LOCK = new KeyMapping("key.starkworkshop.lock",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_R, CATEGORY);
-    static final KeyMapping FIRE = new KeyMapping("key.starkworkshop.fire",
-            InputConstants.Type.KEYSYM, GLFW.GLFW_KEY_G, CATEGORY);
+    private static final Map<Network.Ability, KeyMapping> KEYS = new EnumMap<>(Network.Ability.class);
+
+    static {
+        bind(Network.Ability.LOCK, "lock", GLFW.GLFW_KEY_R);
+        bind(Network.Ability.REPULSOR, "fire", GLFW.GLFW_KEY_G);
+        bind(Network.Ability.UNIBEAM, "unibeam", GLFW.GLFW_KEY_V);
+        bind(Network.Ability.MISSILES, "missiles", GLFW.GLFW_KEY_B);
+        bind(Network.Ability.SHIELD, "shield", GLFW.GLFW_KEY_N);
+        bind(Network.Ability.SUIT_UP, "suit_up", GLFW.GLFW_KEY_H);
+    }
+
+    private static void bind(Network.Ability ability, String name, int key) {
+        KEYS.put(ability, new KeyMapping("key.starkworkshop." + name, InputConstants.Type.KEYSYM, key, CATEGORY));
+    }
 
     private static final int ACQUIRING = 0xFFFFC040;
     private static final int LOCKED = 0xFFFF3030;
@@ -53,14 +65,15 @@ public final class LockOnClient {
 
         @SubscribeEvent
         public static void registerKeys(RegisterKeyMappingsEvent event) {
-            event.register(LOCK);
-            event.register(FIRE);
+            KEYS.values().forEach(event::register);
         }
 
         @SubscribeEvent
         public static void registerOverlay(RegisterGuiOverlaysEvent event) {
             event.registerAboveAll("lockon", (gui, graphics, partialTick, width, height) ->
                     draw(graphics, partialTick, width, height));
+            event.registerAboveAll("suit", (gui, graphics, partialTick, width, height) ->
+                    SuitHud.draw(graphics));
         }
     }
 
@@ -69,17 +82,17 @@ public final class LockOnClient {
         if (event.phase != TickEvent.Phase.END || Minecraft.getInstance().getConnection() == null) {
             return;
         }
-        while (LOCK.consumeClick()) {
-            Network.sendAction(false);
-        }
-        while (FIRE.consumeClick()) {
-            Network.sendAction(true);
-        }
+        KEYS.forEach((ability, key) -> {
+            while (key.consumeClick()) {
+                Network.sendAction(ability);
+            }
+        });
     }
 
     @SubscribeEvent
     public static void onLogout(ClientPlayerNetworkEvent.LoggingOut event) {
         state = null;
+        SuitHud.clear();
     }
 
     /** Remembers the camera so the HUD can place markers over points in the world. */
