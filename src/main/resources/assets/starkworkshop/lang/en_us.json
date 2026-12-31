@@ -1,0 +1,5 @@
+{
+  "command.starkworkshop.status": "Stark Suit Workshop is running. Satsu: %1$s. Palladium: %2$s.",
+  "command.starkworkshop.detected": "loaded",
+  "command.starkworkshop.absent": "absent"
+}

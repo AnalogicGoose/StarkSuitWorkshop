@@ -1,0 +1,41 @@
+#!/bin/sh
+set -eu
+project_dir=$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd)
+local_work=$(CDPATH='' cd -- "$project_dir/../.." && pwd)/work
+
+if [ -n "${JAVA_HOME:-}" ] && [ ! -x "$JAVA_HOME/bin/javac" ]; then
+    unset JAVA_HOME
+fi
+
+if [ -z "${JAVA_HOME:-}" ]; then
+    for jdk in "$local_work"/dev-jdk17/*/Contents/Home; do
+        if [ -x "$jdk/bin/javac" ]; then
+            JAVA_HOME=$jdk
+            break
+        fi
+    done
+fi
+
+if [ -z "${JAVA_HOME:-}" ] && [ -x /usr/libexec/java_home ]; then
+    JAVA_HOME=$(/usr/libexec/java_home -v 17 2>/dev/null || true)
+fi
+
+if [ -n "${JAVA_HOME:-}" ]; then
+    export JAVA_HOME
+elif ! command -v javac >/dev/null 2>&1; then
+    echo "Set JAVA_HOME to a Java 17 JDK, then run this command again." >&2
+    exit 1
+fi
+
+prism_java25="$HOME/Library/Application Support/PrismLauncher/java/java-runtime-epsilon"
+if [ -z "${STARK_JAVA25_HOME:-}" ] && [ -x "$prism_java25/bin/java" ]; then
+    STARK_JAVA25_HOME=$prism_java25
+    export STARK_JAVA25_HOME
+fi
+
+if [ -d "$local_work/forge-gradle-cache" ] && [ -z "${GRADLE_USER_HOME:-}" ]; then
+    export GRADLE_USER_HOME="$local_work/forge-gradle-cache"
+fi
+
+cd "$project_dir"
+exec ./gradlew "$@"

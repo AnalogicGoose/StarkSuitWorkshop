@@ -1,0 +1,62 @@
+plugins {
+    id 'idea'
+    id 'java'
+    id 'net.minecraftforge.gradle' version '7.0.42'
+    id 'net.minecraftforge.renamer' version '1.1.8'
+}
+
+group = 'com.starkworkshop'
+version = mod_version
+base.archivesName = 'stark-suit-workshop'
+
+java.toolchain.languageVersion = JavaLanguageVersion.of(17)
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            workingDir.convention layout.projectDirectory.dir('run')
+        }
+        register('client') {
+            if (System.getProperty('os.name').startsWith('Mac')) {
+                jvmArgs '-XstartOnFirstThread'
+            }
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:$minecraft_version-$forge_version")
+}
+
+tasks.named('processResources', ProcessResources) {
+    inputs.property('modVersion', project.version)
+    filesMatching('META-INF/mods.toml') {
+        expand mod_version: project.version
+    }
+}
+
+tasks.named('jar', Jar) {
+    archiveClassifier = 'unobfuscated'
+}
+
+renamer.mappings.from minecraft.dependency.toSrgFile
+
+renamer.classes(tasks.named('jar', Jar)) {
+    archiveClassifier = ''
+}
+
+tasks.named('build') {
+    dependsOn tasks.named('renameJar')
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
